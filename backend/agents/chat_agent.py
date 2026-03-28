@@ -1,4 +1,4 @@
-from services.openai_agent_service import call_chat_agent_text
+from services.openai_agent_service import call_chat_agent_text, openai_enabled
 
 
 def _fallback_chat_reply(message, dashboard, history):
@@ -48,7 +48,16 @@ def generate_chat_reply(message, dashboard, history, include_ai=True):
   fallback = _fallback_chat_reply(message, dashboard, history)
 
   if not include_ai:
-    return fallback
+    return {
+      "content": fallback,
+      "response_source": "fallback_disabled",
+    }
+
+  if not openai_enabled():
+    return {
+      "content": fallback,
+      "response_source": "fallback_no_api_key",
+    }
 
   recent_history = [
     {
@@ -78,4 +87,13 @@ def generate_chat_reply(message, dashboard, history, include_ai=True):
     temperature=0.45,
   )
 
-  return candidate.strip() if candidate else fallback
+  if candidate and candidate.strip():
+    return {
+      "content": candidate.strip(),
+      "response_source": "ai",
+    }
+
+  return {
+    "content": fallback,
+    "response_source": "fallback_api_error",
+  }

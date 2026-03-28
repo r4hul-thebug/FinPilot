@@ -28,6 +28,7 @@ from models.schemas import (
   PortfolioAnalyzeRequest,
 )
 from services.networth_projection import build_networth_projection
+from services.openai_agent_service import openai_enabled
 
 app = FastAPI(title="FinPilot API", version="1.0.0")
 
@@ -173,6 +174,7 @@ def chat_history(user_id: int):
 
   return {
     "user_id": user_id,
+    "openai_enabled": openai_enabled(),
     "messages": get_chat_history(user_id),
   }
 
@@ -190,15 +192,17 @@ def chat_advisor(payload: ChatAdvisorRequest):
   history = get_chat_history(payload.user_id, limit=12)
 
   user_message = add_chat_message(payload.user_id, "user", payload.message.strip())
-  assistant_content = generate_chat_reply(
+  assistant_reply = generate_chat_reply(
     payload.message.strip(),
     dashboard,
     history,
   )
-  assistant_message = add_chat_message(payload.user_id, "assistant", assistant_content)
+  assistant_message = add_chat_message(payload.user_id, "assistant", assistant_reply["content"])
 
   return {
     "user_id": payload.user_id,
+    "openai_enabled": openai_enabled(),
+    "response_source": assistant_reply["response_source"],
     "user_message": user_message,
     "assistant_message": assistant_message,
   }
