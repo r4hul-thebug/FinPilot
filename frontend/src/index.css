@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #eef4f6;
+  background: #08111f;
+  font-family: "Manrope", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(51, 209, 198, 0.14), transparent 22%),
+    radial-gradient(circle at right, rgba(255, 138, 91, 0.12), transparent 25%),
+    linear-gradient(135deg, #08111f 0%, #0d1a2c 45%, #08111f 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl shadow-glow;
+  }
+
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-[0.25em] text-teal/80;
+  }
+
+  .headline {
+    @apply font-display text-4xl font-bold tracking-tight text-white md:text-6xl;
+  }
+
+  .subtle-text {
+    @apply text-sm text-slate-300;
+  }
+
+  .field-shell {
+    @apply rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-white placeholder:text-slate-500 focus:border-teal/70 focus:outline-none focus:ring-2 focus:ring-teal/20;
+  }
+}
