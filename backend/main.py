@@ -28,7 +28,7 @@ from models.schemas import (
   PortfolioAnalyzeRequest,
 )
 from services.networth_projection import build_networth_projection
-from services.openai_agent_service import openai_enabled
+from services.openai_agent_service import ai_enabled, get_ai_provider, get_ai_provider_label, openai_enabled
 
 app = FastAPI(title="FinPilot API", version="1.0.0")
 
@@ -88,7 +88,12 @@ def root():
 
 @app.get("/health")
 def health():
-  return {"status": "ok"}
+  return {
+    "status": "ok",
+    "ai_enabled": ai_enabled(),
+    "ai_provider": get_ai_provider(),
+    "ai_provider_label": get_ai_provider_label(),
+  }
 
 
 @app.post("/onboarding")
@@ -174,6 +179,9 @@ def chat_history(user_id: int):
 
   return {
     "user_id": user_id,
+    "ai_enabled": ai_enabled(),
+    "ai_provider": get_ai_provider(),
+    "ai_provider_label": get_ai_provider_label(),
     "openai_enabled": openai_enabled(),
     "messages": get_chat_history(user_id),
   }
@@ -201,8 +209,12 @@ def chat_advisor(payload: ChatAdvisorRequest):
 
   return {
     "user_id": payload.user_id,
+    "ai_enabled": ai_enabled(),
+    "ai_provider": get_ai_provider(),
+    "ai_provider_label": get_ai_provider_label(),
     "openai_enabled": openai_enabled(),
     "response_source": assistant_reply["response_source"],
+    "error_reason": assistant_reply.get("error_reason"),
     "user_message": user_message,
     "assistant_message": assistant_message,
   }

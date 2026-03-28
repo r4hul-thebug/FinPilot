@@ -1,4 +1,4 @@
-from services.openai_agent_service import call_chat_agent_text, openai_enabled
+from services.openai_agent_service import ai_enabled, call_chat_agent_text
 
 
 def _fallback_chat_reply(message, dashboard, history):
@@ -53,7 +53,7 @@ def generate_chat_reply(message, dashboard, history, include_ai=True):
       "response_source": "fallback_disabled",
     }
 
-  if not openai_enabled():
+  if not ai_enabled():
     return {
       "content": fallback,
       "response_source": "fallback_no_api_key",
@@ -87,13 +87,18 @@ def generate_chat_reply(message, dashboard, history, include_ai=True):
     temperature=0.45,
   )
 
-  if candidate and candidate.strip():
+  candidate_content = candidate.get("content") if isinstance(candidate, dict) else None
+  candidate_error = candidate.get("error") if isinstance(candidate, dict) else "Unknown chat agent error"
+
+  if candidate_content and candidate_content.strip():
     return {
-      "content": candidate.strip(),
+      "content": candidate_content.strip(),
       "response_source": "ai",
+      "error_reason": None,
     }
 
   return {
     "content": fallback,
     "response_source": "fallback_api_error",
+    "error_reason": candidate_error,
   }
