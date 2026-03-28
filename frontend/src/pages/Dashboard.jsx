@@ -95,6 +95,28 @@ function Dashboard() {
     { key: "fire", label: "FIRE Agent", insight: dashboard.agent_insights?.fire },
     { key: "tax", label: "Tax Agent", insight: dashboard.agent_insights?.tax },
   ];
+  const quickTools = [
+    {
+      title: "Advisor Chat",
+      description: "Ask profile-aware questions and keep a saved conversation with your AI money mentor.",
+      to: `/advisor/${dashboard.user_id}`,
+    },
+    {
+      title: "Portfolio Analyzer",
+      description: "Check asset allocation and diversification quality in one glance.",
+      to: "/portfolio",
+    },
+    {
+      title: "Net Worth Simulator",
+      description: "Project long-term wealth growth using current savings and SIP inputs.",
+      to: "/networth",
+    },
+    {
+      title: "Life Event Advisor",
+      description: "See how to handle bonuses, job changes, marriage, or job loss with a clear plan.",
+      to: "/life-events",
+    },
+  ];
 
   return (
     <div className="space-y-8">
@@ -242,6 +264,25 @@ function Dashboard() {
             )}
           </article>
         ))}
+      </section>
+
+      <section className="space-y-5">
+        <div>
+          <p className="section-label">Quick Access Tools</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-white">Explore deeper money decisions</h2>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
+          {quickTools.map((tool) => (
+            <Link key={tool.title} to={tool.to} className="glass-card p-6 transition hover:border-teal/40 hover:bg-white/10">
+              <p className="section-label">New Module</p>
+              <h3 className="mt-3 font-display text-2xl font-bold text-white">{tool.title}</h3>
+              <p className="mt-4 text-sm leading-7 text-slate-300">{tool.description}</p>
+              <span className="mt-6 inline-flex rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-semibold text-white">
+                Open Tool
+              </span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[0.88fr_0.62fr_1fr]">

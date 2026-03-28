@@ -73,6 +73,59 @@ def openai_enabled():
   return bool(os.getenv("OPENAI_API_KEY"))
 
 
+def call_chat_agent_text(system_prompt, conversation_messages, temperature=0.45):
+  api_key = os.getenv("OPENAI_API_KEY")
+  if not api_key:
+    return None
+
+  payload = {
+    "model": os.getenv("LLM_MODEL", DEFAULT_MODEL),
+    "temperature": temperature,
+    "messages": [
+      {
+        "role": "system",
+        "content": system_prompt,
+      },
+      *conversation_messages,
+    ],
+  }
+
+  req = request.Request(
+    OPENAI_API_URL,
+    data=json.dumps(payload).encode("utf-8"),
+    headers={
+      "Authorization": f"Bearer {api_key}",
+      "Content-Type": "application/json",
+    },
+    method="POST",
+  )
+
+  try:
+    with request.urlopen(req, timeout=30) as response:
+      body = json.loads(response.read().decode("utf-8"))
+  except (error.HTTPError, error.URLError, TimeoutError, json.JSONDecodeError):
+    return None
+
+  try:
+    message = body["choices"][0]["message"]
+  except (KeyError, IndexError, TypeError):
+    return None
+
+  refusal = message.get("refusal")
+  if refusal:
+    return None
+
+  content = message.get("content", "")
+  if isinstance(content, list):
+    content = "".join(
+      part.get("text", "")
+      for part in content
+      if isinstance(part, dict)
+    )
+
+  return content if isinstance(content, str) and content.strip() else None
+
+
 def call_structured_agent(agent_name, system_prompt, user_payload, schema, temperature=0.35):
   api_key = os.getenv("OPENAI_API_KEY")
   if not api_key:

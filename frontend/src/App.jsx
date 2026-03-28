@@ -1,9 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import ChatAdvisor from "./pages/ChatAdvisor";
 import Dashboard from "./pages/Dashboard";
 import FirePlanner from "./pages/FirePlanner";
 import Landing from "./pages/Landing";
+import LifeEventAdvisor from "./pages/LifeEventAdvisor";
+import NetWorthSimulator from "./pages/NetWorthSimulator";
 import Onboarding from "./pages/Onboarding";
+import PortfolioXRay from "./pages/PortfolioXRay";
 import Profile from "./pages/Profile";
 
 function StoredUserRedirect({ target }) {
@@ -29,8 +33,13 @@ function AppShell() {
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/dashboard" element={<StoredUserRedirect target="dashboard" />} />
             <Route path="/dashboard/:userId" element={<Dashboard />} />
+            <Route path="/advisor" element={<StoredUserRedirect target="advisor" />} />
+            <Route path="/advisor/:userId" element={<ChatAdvisor />} />
             <Route path="/fire" element={<StoredUserRedirect target="fire" />} />
             <Route path="/fire/:userId" element={<FirePlanner />} />
+            <Route path="/portfolio" element={<PortfolioXRay />} />
+            <Route path="/networth" element={<NetWorthSimulator />} />
+            <Route path="/life-events" element={<LifeEventAdvisor />} />
             <Route path="/profile" element={<StoredUserRedirect target="profile" />} />
             <Route path="/profile/:userId" element={<Profile />} />
             <Route path="*" element={<Navigate to="/" replace />} />
@@ -42,4 +51,3 @@ function AppShell() {
 }
 
 export default AppShell;
-

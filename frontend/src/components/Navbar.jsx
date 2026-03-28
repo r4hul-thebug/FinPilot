@@ -18,6 +18,7 @@ function Navbar() {
   }, [location.pathname]);
 
   const dashboardPath = userId ? `/dashboard/${userId}` : "/onboarding";
+  const advisorPath = userId ? `/advisor/${userId}` : "/onboarding";
   const firePath = userId ? `/fire/${userId}` : "/onboarding";
   const profilePath = userId ? `/profile/${userId}` : "/onboarding";
 
@@ -43,6 +44,9 @@ function Navbar() {
           </NavLink>
           <NavLink to={dashboardPath} className={navClassName}>
             Dashboard
+          </NavLink>
+          <NavLink to={advisorPath} className={navClassName}>
+            Advisor
           </NavLink>
           <NavLink to={firePath} className={navClassName}>
             FIRE Planner

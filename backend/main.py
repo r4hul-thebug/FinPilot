@@ -3,10 +3,15 @@ import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from agents.chat_agent import generate_chat_reply
+from agents.life_event_agent import generate_life_event_plan
+from agents.portfolio_agent import generate_portfolio_xray
 from agents.profiling_agent import build_profile_payload
 from database import (
+  add_chat_message,
   create_user,
   get_agent_insights,
+  get_chat_history,
   get_financial_profile,
   get_recommendations,
   init_db,
@@ -16,6 +21,13 @@ from database import (
   user_exists,
 )
 from models.schemas import OnboardingRequest, RecalculateRequest
+from models.schemas import (
+  ChatAdvisorRequest,
+  LifeEventAdviceRequest,
+  NetWorthProjectionRequest,
+  PortfolioAnalyzeRequest,
+)
+from services.networth_projection import build_networth_projection
 
 app = FastAPI(title="FinPilot API", version="1.0.0")
 
@@ -152,3 +164,63 @@ def recommendations(user_id: int):
     "user_id": user_id,
     "recommendations": get_recommendations(user_id),
   }
+
+
+@app.get("/chat/history/{user_id}")
+def chat_history(user_id: int):
+  if not user_exists(user_id):
+    raise HTTPException(status_code=404, detail="User not found.")
+
+  return {
+    "user_id": user_id,
+    "messages": get_chat_history(user_id),
+  }
+
+
+@app.post("/chat/advisor")
+def chat_advisor(payload: ChatAdvisorRequest):
+  if not user_exists(payload.user_id):
+    raise HTTPException(status_code=404, detail="User not found.")
+
+  profile = get_financial_profile(payload.user_id)
+  if not profile:
+    raise HTTPException(status_code=404, detail="Financial profile not found.")
+
+  dashboard = build_dashboard_response(payload.user_id, profile)
+  history = get_chat_history(payload.user_id, limit=12)
+
+  user_message = add_chat_message(payload.user_id, "user", payload.message.strip())
+  assistant_content = generate_chat_reply(
+    payload.message.strip(),
+    dashboard,
+    history,
+  )
+  assistant_message = add_chat_message(payload.user_id, "assistant", assistant_content)
+
+  return {
+    "user_id": payload.user_id,
+    "user_message": user_message,
+    "assistant_message": assistant_message,
+  }
+
+
+@app.post("/portfolio/analyze")
+def analyze_portfolio(payload: PortfolioAnalyzeRequest):
+  return generate_portfolio_xray(payload.model_dump())
+
+
+@app.post("/networth/projection")
+def networth_projection(payload: NetWorthProjectionRequest):
+  return build_networth_projection(
+    current_savings=payload.current_savings,
+    monthly_sip=payload.monthly_sip,
+    years=payload.years,
+  )
+
+
+@app.post("/life-event/advice")
+def life_event_advice(payload: LifeEventAdviceRequest):
+  return generate_life_event_plan(
+    event_type=payload.event_type,
+    amount=payload.amount,
+  )

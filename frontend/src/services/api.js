@@ -24,4 +24,29 @@ export async function fetchRecommendations(userId) {
   return response.data;
 }
 
+export async function analyzePortfolio(payload) {
+  const response = await api.post("/portfolio/analyze", payload);
+  return response.data;
+}
+
+export async function fetchNetWorthProjection(payload) {
+  const response = await api.post("/networth/projection", payload);
+  return response.data;
+}
+
+export async function fetchLifeEventAdvice(payload) {
+  const response = await api.post("/life-event/advice", payload);
+  return response.data;
+}
+
+export async function fetchChatHistory(userId) {
+  const response = await api.get(`/chat/history/${userId}`);
+  return response.data;
+}
+
+export async function sendAdvisorMessage(payload) {
+  const response = await api.post("/chat/advisor", payload);
+  return response.data;
+}
+
 export default api;

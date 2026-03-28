@@ -84,6 +84,18 @@ def init_db():
       )
       """
     )
+    cursor.execute(
+      """
+      CREATE TABLE IF NOT EXISTS AI_Chat_History (
+        chat_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES Users (user_id)
+      )
+      """
+    )
 
 
 def create_user():
@@ -249,3 +261,53 @@ def get_agent_insights(user_id):
       except (TypeError, json.JSONDecodeError):
         continue
     return insights
+
+
+def add_chat_message(user_id, role, content):
+  created_at = datetime.utcnow().isoformat()
+  with get_db() as connection:
+    cursor = connection.cursor()
+    cursor.execute(
+      """
+      INSERT INTO AI_Chat_History (user_id, role, content, created_at)
+      VALUES (?, ?, ?, ?)
+      """,
+      (user_id, role, content, created_at),
+    )
+    return {
+      "chat_id": cursor.lastrowid,
+      "user_id": user_id,
+      "role": role,
+      "content": content,
+      "created_at": created_at,
+    }
+
+
+def get_chat_history(user_id, limit=None):
+  with get_db() as connection:
+    cursor = connection.cursor()
+    query = """
+      SELECT chat_id, user_id, role, content, created_at
+      FROM AI_Chat_History
+      WHERE user_id = ?
+      ORDER BY chat_id ASC
+    """
+    params = [user_id]
+
+    if limit is not None:
+      query = """
+        SELECT *
+        FROM (
+          SELECT chat_id, user_id, role, content, created_at
+          FROM AI_Chat_History
+          WHERE user_id = ?
+          ORDER BY chat_id DESC
+          LIMIT ?
+        ) recent_messages
+        ORDER BY chat_id ASC
+      """
+      params = [user_id, limit]
+
+    cursor.execute(query, tuple(params))
+    rows = cursor.fetchall()
+    return [dict(row) for row in rows]
