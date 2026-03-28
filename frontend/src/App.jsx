@@ -27,7 +27,7 @@ function AppShell() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-teal/10 via-transparent to-transparent" />
       <BrowserRouter>
         <Navbar />
-        <main className="relative mx-auto max-w-7xl px-4 pb-12 pt-24 sm:px-6 lg:px-8">
+        <main className="relative mx-auto max-w-7xl px-4 pb-12 pt-36 sm:px-6 lg:px-8">
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/onboarding" element={<Onboarding />} />
